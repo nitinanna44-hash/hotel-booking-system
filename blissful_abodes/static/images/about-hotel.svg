@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E3557"/>
+      <stop offset="60%" stop-color="#9A7856"/>
+      <stop offset="100%" stop-color="#E7C996"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6EFE2"/>
+      <stop offset="100%" stop-color="#DFD1B8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#dusk)"/>
+  <circle cx="930" cy="210" r="95" fill="#FFF0C2" fill-opacity="0.45"/>
+  <!-- Limestone Facade -->
+  <rect x="140" y="210" width="920" height="390" fill="url(#stone)" stroke="#C9A227" stroke-width="2"/>
+  <rect x="140" y="210" width="920" height="24" fill="#0B1D3A"/>
+  <!-- Arched Windows -->
+  <g fill="#0B1D3A">
+    <path d="M210 380 v-65 a35 35 0 0 1 70 0 v65 z"/>
+    <path d="M330 380 v-65 a35 35 0 0 1 70 0 v65 z"/>
+    <path d="M450 380 v-65 a35 35 0 0 1 70 0 v65 z"/>
+    <path d="M680 380 v-65 a35 35 0 0 1 70 0 v65 z"/>
+    <path d="M800 380 v-65 a35 35 0 0 1 70 0 v65 z"/>
+    <path d="M920 380 v-65 a35 35 0 0 1 70 0 v65 z"/>
+  </g>
+  <!-- Warm Interior Glow -->
+  <g fill="#F6C867" fill-opacity="0.72">
+    <path d="M218 375 v-58 a27 27 0 0 1 54 0 v58 z"/>
+    <path d="M338 375 v-58 a27 27 0 0 1 54 0 v58 z"/>
+    <path d="M458 375 v-58 a27 27 0 0 1 54 0 v58 z"/>
+    <path d="M688 375 v-58 a27 27 0 0 1 54 0 v58 z"/>
+    <path d="M808 375 v-58 a27 27 0 0 1 54 0 v58 z"/>
+    <path d="M928 375 v-58 a27 27 0 0 1 54 0 v58 z"/>
+  </g>
+  <!-- Grand Entrance Arch -->
+  <path d="M535 600 v-185 a65 65 0 0 1 130 0 v185 z" fill="#0B1D3A" stroke="#C9A227" stroke-width="4"/>
+  <path d="M550 600 v-175 a50 50 0 0 1 100 0 v175 z" fill="#F5CA68" fill-opacity="0.55"/>
+  <!-- Courtyard Reflecting Pool -->
+  <rect x="0" y="600" width="1200" height="150" fill="#0B1D3A"/>
+  <rect x="260" y="635" width="680" height="90" rx="8" fill="#13335E" stroke="#C9A227" stroke-opacity="0.6" stroke-width="2"/>
+  <rect x="520" y="655" width="160" height="12" rx="6" fill="#F5CA68" fill-opacity="0.35"/>
+</svg>

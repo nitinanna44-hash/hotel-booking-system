@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Suites &amp; Rooms ({{ total_matches }}) — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="ba-page-banner">
+  <div class="container">
+    <div class="ba-eyebrow text-gold">Curated Inventory</div>
+    <h1 class="display-5 fw-bold mb-2">Suites &amp; Luxury Rooms</h1>
+    <p class="text-white-50 mb-0">Browse our collection of over 100 bespoke accommodations with live availability validation.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Multi-Filter Search Panel -->
+    <div class="ba-card p-4 mb-4">
+      <form action="{{ url_for('rooms.catalog') }}" method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-uppercase">Keyword / Room ID</label>
+          <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="e.g. BA-501, Canopy, Marina">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-uppercase">Category</label>
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-uppercase">Min Price ({{ currency }})</label>
+          <input type="number" name="min_price" value="{{ filters.min_price }}" min="0" class="form-control" placeholder="150">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-uppercase">Max Price ({{ currency }})</label>
+          <input type="number" name="max_price" value="{{ filters.max_price }}" min="0" class="form-control" placeholder="2500">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-uppercase">Min Capacity</label>
+          <select name="guests" class="form-select">
+            <option value="">Any Guests</option>
+            {% for n in range(1, 7) %}
+              <option value="{{ n }}" {% if filters.guests == n %}selected{% endif %}>{{ n }}+ Guests</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-uppercase">Status</label>
+          <select name="availability" class="form-select">
+            <option value="">All Statuses</option>
+            <option value="Available" {% if filters.availability == 'Available' %}selected{% endif %}>Available</option>
+            <option value="Occupied" {% if filters.availability == 'Occupied' %}selected{% endif %}>Occupied</option>
+            <option value="Maintenance" {% if filters.availability == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-uppercase">Check-In</label>
+          <input type="date" name="check_in" value="{{ filters.check_in }}" data-checkin class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-uppercase">Check-Out</label>
+          <input type="date" name="check_out" value="{{ filters.check_out }}" data-checkout class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-uppercase">Sort By</label>
+          <select name="sort" class="form-select">
+            <option value="room_id" {% if filters.sort == 'room_id' %}selected{% endif %}>Room Number</option>
+            <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            <option value="capacity_desc" {% if filters.sort == 'capacity_desc' %}selected{% endif %}>Guest Capacity</option>
+          </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button type="submit" class="btn btn-navy flex-grow-1"><i class="bi bi-funnel me-1"></i> Apply Filters</button>
+          <a href="{{ url_for('rooms.catalog') }}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Results Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <p class="mb-0 text-muted">Showing <strong>{{ rooms|length }}</strong> of <strong>{{ total_matches }}</strong> matching residences (Page {{ page }} of {{ total_pages }})</p>
+    </div>
+
+    <!-- Room Cards Grid -->
+    {% if rooms %}
+    <div class="row g-4">
+      {% for room in rooms %}
+      <div class="col-md-6 col-lg-4">
+        <div class="ba-card h-100 d-flex flex-column">
+          <div class="ba-card-img-wrap">
+            <img src="{{ room.image_url }}" alt="{{ room.room_name }}">
+            <span class="ba-status-badge {% if room.availability_status == 'Available' %}bg-success text-white{% elif room.availability_status == 'Occupied' %}bg-warning text-dark{% else %}bg-secondary text-white{% endif %}">
+              {{ room.availability_status }}
+            </span>
+            <span class="ba-price-pill">{{ currency }}{{ '%.0f'|format(room.price_per_night) }} / night</span>
+          </div>
+          <div class="p-4 flex-grow-1 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-bold text-gold text-uppercase">{{ room.category }}</span>
+              <span class="badge bg-light text-dark border font-monospace">{{ room.room_id }}</span>
+            </div>
+            <h2 class="h4 fw-bold text-navy mb-2">{{ room.room_name }}</h2>
+            <p class="small text-muted mb-3">{{ room.description[:110] }}...</p>
+            <div class="small text-muted mb-3 d-flex flex-wrap gap-2">
+              <span><i class="bi bi-people text-gold me-1"></i>Max {{ room.max_guests }}</span>
+              <span>&bull;</span>
+              <span><i class="bi bi-moon-stars text-gold me-1"></i>{{ room.bed_type }}</span>
+            </div>
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              {% for fac in room.facilities[:3] %}
+                <span class="ba-facility-chip">{{ fac }}</span>
+              {% endfor %}
+            </div>
+            <div class="mt-auto d-flex gap-2">
+              <a href="{{ url_for('rooms.details', room_id=room.room_id, check_in=filters.check_in, check_out=filters.check_out) }}" class="btn btn-outline-dark btn-sm flex-grow-1">Details</a>
+              {% if room.availability_status != 'Maintenance' %}
+                <a href="{{ url_for('bookings.create_booking', room_id=room.room_id, check_in=filters.check_in, check_out=filters.check_out, guests=filters.guests or 1) }}" class="btn btn-gold btn-sm flex-grow-1">Book Suite</a>
+              {% else %}
+                <button class="btn btn-secondary btn-sm flex-grow-1" disabled>Maintenance</button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <nav class="mt-5" aria-label="Rooms pagination">
+      <ul class="pagination justify-content-center flex-wrap">
+        <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('rooms.catalog', page=page-1, category=filters.category, min_price=filters.min_price, max_price=filters.max_price, guests=filters.guests, availability=filters.availability, q=filters.q, check_in=filters.check_in, check_out=filters.check_out, sort=filters.sort) }}">Previous</a>
+        </li>
+        {% for p in range(1, total_pages + 1) %}
+          <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('rooms.catalog', page=p, category=filters.category, min_price=filters.min_price, max_price=filters.max_price, guests=filters.guests, availability=filters.availability, q=filters.q, check_in=filters.check_in, check_out=filters.check_out, sort=filters.sort) }}">{{ p }}</a>
+          </li>
+        {% endfor %}
+        <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('rooms.catalog', page=page+1, category=filters.category, min_price=filters.min_price, max_price=filters.max_price, guests=filters.guests, availability=filters.availability, q=filters.q, check_in=filters.check_in, check_out=filters.check_out, sort=filters.sort) }}">Next</a>
+        </li>
+      </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+      <div class="ba-card p-5 text-center">
+        <i class="bi bi-search fs-1 text-gold mb-3 d-block"></i>
+        <h3 class="h4 text-navy">No Residences Matched Your Criteria</h3>
+        <p class="text-muted">Try adjusting your price range, guest capacity, or travel dates.</p>
+        <a href="{{ url_for('rooms.catalog') }}" class="btn btn-gold">View All Rooms</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

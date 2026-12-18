@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050E1E"/>
+      <stop offset="55%" stop-color="#0B1D3A"/>
+      <stop offset="100%" stop-color="#1A3258"/>
+    </linearGradient>
+    <radialGradient id="amberGlow" cx="50%" cy="62%" r="45%">
+      <stop offset="0%" stop-color="#F6D365" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#C9A227" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0B1D3A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0E294B"/>
+      <stop offset="100%" stop-color="#061224"/>
+    </linearGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C9A227" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#F3D97E" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#C9A227" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="800" cy="540" r="560" fill="url(#amberGlow)"/>
+  <!-- Stars -->
+  <g fill="#F8E7B0" opacity="0.45">
+    <circle cx="180" cy="110" r="1.8"/><circle cx="340" cy="70" r="1.3"/><circle cx="520" cy="145" r="1.5"/>
+    <circle cx="960" cy="90" r="1.6"/><circle cx="1180" cy="130" r="1.2"/><circle cx="1410" cy="85" r="2"/>
+    <circle cx="1290" cy="195" r="1.4"/><circle cx="240" cy="210" r="1.2"/>
+  </g>
+  <!-- Grand Hotel Architectural Wings -->
+  <rect x="210" y="290" width="1180" height="330" fill="#0B1A33" stroke="#C9A227" stroke-opacity="0.35" stroke-width="1.5"/>
+  <rect x="330" y="210" width="940" height="410" fill="#0F2344" stroke="#C9A227" stroke-opacity="0.45" stroke-width="1.5"/>
+  <rect x="520" y="135" width="560" height="485" fill="#132B52" stroke="#E5C86B" stroke-opacity="0.6" stroke-width="2"/>
+  <!-- Crown Penthouse Band -->
+  <rect x="540" y="155" width="520" height="44" fill="#1C3A68"/>
+  <rect x="540" y="155" width="520" height="44" fill="#F3C969" fill-opacity="0.22"/>
+  <!-- Illuminated Suite Windows Grid -->
+  <g fill="#F5CA68" fill-opacity="0.58">
+    <rect x="560" y="225" width="58" height="36" rx="2"/><rect x="640" y="225" width="58" height="36" rx="2"/>
+    <rect x="720" y="225" width="58" height="36" rx="2"/><rect x="822" y="225" width="58" height="36" rx="2"/>
+    <rect x="902" y="225" width="58" height="36" rx="2"/><rect x="982" y="225" width="58" height="36" rx="2"/>
+    <rect x="560" y="285" width="58" height="36" rx="2"/><rect x="640" y="285" width="58" height="36" rx="2"/>
+    <rect x="720" y="285" width="58" height="36" rx="2"/><rect x="822" y="285" width="58" height="36" rx="2"/>
+    <rect x="902" y="285" width="58" height="36" rx="2"/><rect x="982" y="285" width="58" height="36" rx="2"/>
+    <rect x="560" y="345" width="58" height="36" rx="2"/><rect x="640" y="345" width="58" height="36" rx="2"/>
+    <rect x="720" y="345" width="58" height="36" rx="2"/><rect x="822" y="345" width="58" height="36" rx="2"/>
+    <rect x="902" y="345" width="58" height="36" rx="2"/><rect x="982" y="345" width="58" height="36" rx="2"/>
+    <rect x="560" y="405" width="58" height="36" rx="2"/><rect x="640" y="405" width="58" height="36" rx="2"/>
+    <rect x="720" y="405" width="58" height="36" rx="2"/><rect x="822" y="405" width="58" height="36" rx="2"/>
+    <rect x="902" y="405" width="58" height="36" rx="2"/><rect x="982" y="405" width="58" height="36" rx="2"/>
+  </g>
+  <!-- Side Wing Illuminated Windows -->
+  <g fill="#E7BE65" fill-opacity="0.38">
+    <rect x="360" y="255" width="46" height="30" rx="2"/><rect x="430" y="255" width="46" height="30" rx="2"/>
+    <rect x="360" y="310" width="46" height="30" rx="2"/><rect x="430" y="310" width="46" height="30" rx="2"/>
+    <rect x="360" y="365" width="46" height="30" rx="2"/><rect x="430" y="365" width="46" height="30" rx="2"/>
+    <rect x="1124" y="255" width="46" height="30" rx="2"/><rect x="1194" y="255" width="46" height="30" rx="2"/>
+    <rect x="1124" y="310" width="46" height="30" rx="2"/><rect x="1194" y="310" width="46" height="30" rx="2"/>
+    <rect x="1124" y="365" width="46" height="30" rx="2"/><rect x="1194" y="365" width="46" height="30" rx="2"/>
+  </g>
+  <!-- Grand Lobby Colonnade -->
+  <rect x="470" y="490" width="660" height="130" fill="#182D4F" stroke="#C9A227" stroke-width="1.5"/>
+  <rect x="520" y="510" width="560" height="110" fill="#F4C765" fill-opacity="0.28"/>
+  <g fill="#E8D8B9" fill-opacity="0.85">
+    <rect x="505" y="490" width="16" height="130"/><rect x="615" y="490" width="16" height="130"/>
+    <rect x="725" y="490" width="16" height="130"/><rect x="859" y="490" width="16" height="130"/>
+    <rect x="969" y="490" width="16" height="130"/><rect x="1079" y="490" width="16" height="130"/>
+  </g>
+  <!-- Promenade & Infinity Pool Reflection -->
+  <rect x="0" y="620" width="1600" height="28" fill="#1A2C47"/>
+  <rect x="0" y="620" width="1600" height="3" fill="url(#goldLine)"/>
+  <rect x="0" y="648" width="1600" height="252" fill="url(#pool)"/>
+  <g fill="#F3C969" fill-opacity="0.16">
+    <rect x="530" y="665" width="540" height="14" rx="7"/>
+    <rect x="570" y="700" width="460" height="10" rx="5"/>
+    <rect x="620" y="732" width="360" height="8" rx="4"/>
+    <rect x="670" y="762" width="260" height="6" rx="3"/>
+  </g>
+</svg>

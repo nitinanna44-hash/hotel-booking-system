@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Reserve {{ room.room_name }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="ba-page-banner">
+  <div class="container">
+    <div class="ba-eyebrow text-gold">Secure Reservation Checkout</div>
+    <h1 class="display-5 fw-bold mb-1">Complete Your Reservation</h1>
+    <p class="text-white-50 mb-0">{{ room.room_name }} ({{ room.room_id }}) &bull; {{ room.category }}</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <form action="{{ url_for('bookings.create_booking', room_id=room.room_id) }}" method="post" id="bookingForm" data-loading>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-4">
+        <!-- Left: Stay & Guest Details -->
+        <div class="col-lg-8">
+          <div class="ba-card p-4 mb-4">
+            <h2 class="h4 fw-bold text-navy mb-3"><i class="bi bi-calendar-check text-gold me-2"></i>1. Stay Dates &amp; Guests</h2>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Check-In Date</label>
+                <input type="date" id="bkCheckIn" name="check_in" value="{{ check_in }}" data-checkin class="form-control" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Check-Out Date</label>
+                <input type="date" id="bkCheckOut" name="check_out" value="{{ check_out }}" data-checkout class="form-control" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Number of Guests</label>
+                <select id="bkGuests" name="guests" class="form-select">
+                  {% for n in range(1, room.max_guests + 1) %}
+                    <option value="{{ n }}" {% if n == guests %}selected{% endif %}>{{ n }} Guest{% if n > 1 %}s{% endif %}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div id="bkAvailabilityBanner" class="alert alert-light border small mt-3 mb-0">
+              Validating real-time suite availability...
+            </div>
+          </div>
+
+          <div class="ba-card p-4 mb-4">
+            <h2 class="h4 fw-bold text-navy mb-3"><i class="bi bi-person-vcard text-gold me-2"></i>2. Primary Guest Information</h2>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Guest Full Name</label>
+                <input type="text" name="guest_name" value="{{ user.full_name }}" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Email for Receipt &amp; SNS Confirmation</label>
+                <input type="email" name="guest_email" value="{{ user.email }}" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Contact Phone</label>
+                <input type="tel" name="guest_phone" value="{{ user.phone or '' }}" class="form-control" placeholder="+1 (555) 000-0000">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Privilege / Promo Code (Optional)</label>
+                <div class="input-group">
+                  <input type="text" id="bkPromoCode" name="promo_code" class="form-control text-uppercase" placeholder="e.g. BLISS15">
+                  <button type="button" id="btnApplyPromo" class="btn btn-outline-dark">Apply</button>
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">Special Requests / Arrival Preferences</label>
+                <textarea name="special_requests" rows="2" class="form-control" placeholder="Airport transfer, high floor, pillow preference, celebration note..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="ba-card p-4">
+            <h2 class="h4 fw-bold text-navy mb-3"><i class="bi bi-credit-card text-gold me-2"></i>3. Payment Guarantee</h2>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Payment Method</label>
+                <select name="payment_method" class="form-select">
+                  <option value="Visa">Visa</option>
+                  <option value="Mastercard">Mastercard</option>
+                  <option value="American Express">American Express</option>
+                  <option value="Corporate Card">Corporate Card</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Card Number (Demo Sandbox)</label>
+                <input type="text" name="card_number" class="form-control" value="4242 4242 4242 4242" required>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-bold">Expiry</label>
+                <input type="text" class="form-control" value="09/29" required>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-bold">CVV</label>
+                <input type="password" class="form-control" value="888" maxlength="4" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Cost Breakdown -->
+        <div class="col-lg-4">
+          <div class="ba-card p-4 position-sticky" style="top: 5.5rem;">
+            <img src="{{ room.image_url }}" alt="{{ room.room_name }}" class="w-100 rounded-3 mb-3" style="height: 170px; object-fit: cover;">
+            <div class="small text-gold fw-bold text-uppercase">{{ room.category }} &bull; {{ room.room_id }}</div>
+            <h3 class="h4 fw-bold text-navy mb-3">{{ room.room_name }}</h3>
+
+            <ul class="list-group list-group-flush small mb-3" id="pricingBreakdown">
+              <li class="list-group-item d-flex justify-content-between px-0">
+                <span>Nightly Rate (<span id="sumNights">{{ pricing.nights if pricing else 3 }}</span> nights)</span>
+                <strong id="sumSubtotal">{{ currency }}{{ '%.2f'|format(pricing.room_subtotal if pricing else room.price_per_night * 3) }}</strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between px-0 text-success d-none" id="rowDiscount">
+                <span>Privilege Savings</span>
+                <strong id="sumDiscount">-{{ currency }}0.00</strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between px-0">
+                <span>Taxes (12%)</span>
+                <strong id="sumTaxes">{{ currency }}{{ '%.2f'|format(pricing.taxes if pricing else 0) }}</strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between px-0">
+                <span>Service Charge (5%)</span>
+                <strong id="sumService">{{ currency }}{{ '%.2f'|format(pricing.service_charge if pricing else 0) }}</strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between px-0">
+                <span>Resort &amp; Wellness Fee</span>
+                <strong id="sumResort">{{ currency }}{{ '%.2f'|format(pricing.resort_fee if pricing else 0) }}</strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between px-0 pt-3 border-top">
+                <span class="fs-6 fw-bold text-navy">Total Amount</span>
+                <span class="fs-5 fw-bold text-navy" id="sumTotal">{{ currency }}{{ '%.2f'|format(pricing.total_amount if pricing else 0) }}</span>
+              </li>
+            </ul>
+
+            <div class="d-grid">
+              <button type="submit" id="btnConfirmBooking" class="btn btn-gold btn-lg">
+                Confirm Reservation
+              </button>
+            </div>
+            <p class="small text-muted text-center mt-2 mb-0">
+              <i class="bi bi-shield-lock text-gold me-1"></i>Instant PDF receipt &amp; AWS SNS email confirmation.
+            </p>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const roomId = "{{ room.room_id }}";
+  const inEl = document.getElementById("bkCheckIn");
+  const outEl = document.getElementById("bkCheckOut");
+  const guestsEl = document.getElementById("bkGuests");
+  const promoEl = document.getElementById("bkPromoCode");
+  const banner = document.getElementById("bkAvailabilityBanner");
+  const confirmBtn = document.getElementById("btnConfirmBooking");
+
+  async function recalc() {
+    try {
+      const res = await checkRoomAvailability(roomId, inEl.value, outEl.value, guestsEl.value, promoEl.value);
+      if (res.available && res.pricing) {
+        const p = res.pricing;
+        const c = res.currency;
+        banner.className = "alert alert-success small mt-3 mb-0";
+        banner.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i><strong>Available!</strong> Suite ${roomId} is clear for ${p.nights} night(s).`;
+        document.getElementById("sumNights").textContent = p.nights;
+        document.getElementById("sumSubtotal").textContent = c + p.room_subtotal.toFixed(2);
+        document.getElementById("sumTaxes").textContent = c + p.taxes.toFixed(2);
+        document.getElementById("sumService").textContent = c + p.service_charge.toFixed(2);
+        document.getElementById("sumResort").textContent = c + p.resort_fee.toFixed(2);
+        document.getElementById("sumTotal").textContent = c + p.total_amount.toFixed(2);
+        const discRow = document.getElementById("rowDiscount");
+        if (p.discount_amount > 0) {
+          discRow.classList.remove("d-none");
+          document.getElementById("sumDiscount").textContent = "-" + c + p.discount_amount.toFixed(2);
+        } else {
+          discRow.classList.add("d-none");
+        }
+        confirmBtn.disabled = false;
+      } else {
+        banner.className = "alert alert-danger small mt-3 mb-0";
+        banner.innerHTML = `<i class="bi bi-exclamation-octagon-fill me-1"></i>${res.message}`;
+        confirmBtn.disabled = true;
+      }
+    } catch (err) {
+      banner.className = "alert alert-warning small mt-3 mb-0";
+      banner.textContent = "Unable to validate dates at this moment.";
+    }
+  }
+
+  inEl.addEventListener("change", recalc);
+  outEl.addEventListener("change", recalc);
+  guestsEl.addEventListener("change", recalc);
+  document.getElementById("btnApplyPromo").addEventListener("click", recalc);
+  recalc();
+});
+</script>
+{% endblock %}

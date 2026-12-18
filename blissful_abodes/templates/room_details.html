@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}{{ room.room_name }} ({{ room.room_id }}) — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="ba-page-banner">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <div class="ba-eyebrow text-gold">{{ room.category }} &bull; {{ room.room_id }}</div>
+        <h1 class="display-5 fw-bold mb-1">{{ room.room_name }}</h1>
+        <p class="text-white-50 mb-0">{{ room.wing }} &bull; Floor {{ room.floor }} &bull; {{ room.view }}</p>
+      </div>
+      <div class="text-md-end">
+        <div class="fs-2 fw-bold text-gold font-serif">{{ currency }}{{ '%.2f'|format(room.price_per_night) }}</div>
+        <div class="small text-white-50">per night (excl. taxes &amp; fees)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Room Gallery, Details, Facilities & Floorplan -->
+      <div class="col-lg-8">
+        <div class="ba-card mb-4">
+          <img src="{{ room.image_url }}" alt="{{ room.room_name }}" class="w-100" style="max-height: 460px; object-fit: cover;">
+          <div class="p-4">
+            <div class="d-flex flex-wrap gap-3 mb-3 pb-3 border-bottom">
+              <span class="ba-facility-chip"><i class="bi bi-people text-gold"></i>Max {{ room.max_guests }} Guests</span>
+              <span class="ba-facility-chip"><i class="bi bi-moon-stars text-gold"></i>{{ room.bed_type }}</span>
+              <span class="ba-facility-chip"><i class="bi bi-arrows-fullscreen text-gold"></i>{{ room.size_sqft }} sq ft</span>
+              <span class="ba-facility-chip"><i class="bi bi-star-fill text-warning"></i>{{ room.rating }} Rating</span>
+              <span class="badge align-self-center {% if room.availability_status == 'Available' %}bg-success{% elif room.availability_status == 'Occupied' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                Status: {{ room.availability_status }}
+              </span>
+            </div>
+
+            <h2 class="h4 fw-bold text-navy mb-2">Residence Overview</h2>
+            <p class="text-muted mb-4">{{ room.description }}</p>
+
+            <h3 class="h5 fw-bold text-navy mb-3">Included Facilities &amp; Privileges</h3>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              {% for fac in room.facilities %}
+                <span class="ba-facility-chip"><i class="bi bi-check2-circle text-success"></i>{{ fac }}</span>
+              {% endfor %}
+            </div>
+
+            {% if room.floorplan_url %}
+              <h3 class="h5 fw-bold text-navy mb-3">Architectural Floorplan &amp; Layout</h3>
+              <div class="rounded-3 overflow-hidden border">
+                <img src="{{ room.floorplan_url }}" alt="Floorplan for {{ room.room_id }}" class="w-100">
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Availability & Booking Card -->
+      <div class="col-lg-4">
+        <div class="ba-card p-4 position-sticky" style="top: 5.5rem;">
+          <div class="ba-eyebrow">Real-Time Reservation Check</div>
+          <h3 class="h4 fw-bold text-navy mb-3">Check Dates &amp; Reserve</h3>
+
+          <form action="{{ url_for('bookings.create_booking', room_id=room.room_id) }}" method="get" id="availabilityForm">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Check-In Date</label>
+              <input type="date" id="detCheckIn" name="check_in" value="{{ default_check_in }}" data-checkin class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Check-Out Date</label>
+              <input type="date" id="detCheckOut" name="check_out" value="{{ default_check_out }}" data-checkout class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Guests (Max {{ room.max_guests }})</label>
+              <select id="detGuests" name="guests" class="form-select">
+                {% for n in range(1, room.max_guests + 1) %}
+                  <option value="{{ n }}" {% if n == 2 or (room.max_guests == 1 and n == 1) %}selected{% endif %}>{{ n }} Guest{% if n > 1 %}s{% endif %}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div id="availResultBox" class="alert alert-light border small mb-3">
+              Checking real-time availability...
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="button" id="btnVerifyDates" class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-arrow-repeat me-1"></i> Verify Live Availability
+              </button>
+              <button type="submit" id="btnProceedBook" class="btn btn-gold btn-lg">
+                Proceed to Reservation
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {% if similar_rooms %}
+    <div class="mt-5 pt-4 border-top">
+      <h3 class="h3 fw-bold text-navy mb-4">Similar {{ room.category }}s</h3>
+      <div class="row g-4">
+        {% for sim in similar_rooms %}
+        <div class="col-md-4">
+          <div class="ba-card h-100">
+            <div class="ba-card-img-wrap" style="height: 185px;">
+              <img src="{{ sim.image_url }}" alt="{{ sim.room_name }}">
+              <span class="ba-price-pill">{{ currency }}{{ '%.0f'|format(sim.price_per_night) }}/night</span>
+            </div>
+            <div class="p-3">
+              <div class="small text-gold fw-bold">{{ sim.room_id }}</div>
+              <h4 class="h5 fw-bold text-navy">{{ sim.room_name }}</h4>
+              <a href="{{ url_for('rooms.details', room_id=sim.room_id) }}" class="btn btn-outline-dark btn-sm mt-2">View Suite</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const roomId = "{{ room.room_id }}";
+  const inEl = document.getElementById("detCheckIn");
+  const outEl = document.getElementById("detCheckOut");
+  const guestsEl = document.getElementById("detGuests");
+  const resultBox = document.getElementById("availResultBox");
+  const bookBtn = document.getElementById("btnProceedBook");
+
+  async function refreshAvailability() {
+    resultBox.className = "alert alert-light border small mb-3";
+    resultBox.innerHTML = "Checking real-time DynamoDB availability...";
+    try {
+      const res = await checkRoomAvailability(roomId, inEl.value, outEl.value, guestsEl.value);
+      if (res.available && res.pricing) {
+        resultBox.className = "alert alert-success small mb-3";
+        resultBox.innerHTML = `
+          <strong><i class="bi bi-check-circle me-1"></i>Available!</strong> ${res.pricing.nights} night(s)<br>
+          Estimated Total: <strong>${res.currency}${res.pricing.total_amount.toFixed(2)}</strong> (incl. taxes &amp; fees)
+        `;
+        bookBtn.disabled = false;
+      } else {
+        resultBox.className = "alert alert-danger small mb-3";
+        resultBox.innerHTML = `<strong><i class="bi bi-x-circle me-1"></i>Unavailable:</strong> ${res.message}`;
+        bookBtn.disabled = true;
+      }
+    } catch (e) {
+      resultBox.className = "alert alert-warning small mb-3";
+      resultBox.textContent = "Unable to check availability right now.";
+    }
+  }
+
+  document.getElementById("btnVerifyDates").addEventListener("click", refreshAvailability);
+  inEl.addEventListener("change", refreshAvailability);
+  outEl.addEventListener("change", refreshAvailability);
+  guestsEl.addEventListener("change", refreshAvailability);
+  refreshAvailability();
+});
+</script>
+{% endblock %}

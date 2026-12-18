@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Our Heritage — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="ba-page-banner">
+  <div class="container">
+    <div class="ba-eyebrow text-gold">Five-Star Craftsmanship</div>
+    <h1 class="display-5 fw-bold mb-1">About Blissful Abodes</h1>
+    <p class="text-white-50 mb-0">{{ tagline }}</p>
+  </div>
+</section>
+
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <img src="{{ url_for('static', filename='images/about-hotel.svg') }}" alt="Blissful Abodes Hotel" class="w-100 rounded-4 shadow-lg border border-warning border-opacity-50">
+      </div>
+      <div class="col-lg-6">
+        <div class="ba-eyebrow">Architectural Philosophy</div>
+        <h2 class="display-6 fw-bold text-navy">{{ homepage.get('about_headline', 'Five-Star Sanctuary Crafted for Modern Connoisseurs') }}</h2>
+        <div class="ba-divider"></div>
+        <p class="text-muted mb-4">{{ homepage.get('about_text', '') }}</p>
+        <p class="text-muted mb-4">Powered by a cloud-native AWS architecture integrating DynamoDB, SNS instant guest &amp; staff dispatches, and least-privilege EC2 IAM security, every stay begins with effortless digital precision.</p>
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <div class="ba-kpi-card">
+              <div class="ba-kpi-value">{{ total_rooms }}</div>
+              <div class="ba-kpi-label">Bespoke Suites</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="ba-kpi-card">
+              <div class="ba-kpi-value">3</div>
+              <div class="ba-kpi-label">Signature Wings</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="ba-kpi-card">
+              <div class="ba-kpi-value">7</div>
+              <div class="ba-kpi-label">Room Tiers</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

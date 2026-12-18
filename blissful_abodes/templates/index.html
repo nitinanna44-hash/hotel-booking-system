@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} — {{ tagline }}{% endblock %}
+
+{% block content %}
+<!-- Full-Screen Luxury Hero -->
+<section class="ba-hero">
+  <div class="container ba-reveal">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-8">
+        <div class="ba-eyebrow text-gold mb-2">Five-Star Coastal Sanctuary &bull; {{ total_rooms }} Bespoke Suites</div>
+        <h1 class="ba-hero-title mb-3">{{ homepage.get('hero_title', 'Welcome to Blissful Abodes') }}</h1>
+        <p class="lead text-white-50 mb-4" style="max-width: 640px;">
+          {{ homepage.get('hero_subtitle', tagline) }} — {{ homepage.get('hero_description', 'Experience architectural calm, dedicated butler service, and instant cloud-verified reservations.') }}
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{{ url_for('rooms.catalog') }}" class="btn btn-gold btn-lg px-4">Explore All {{ total_rooms }} Rooms</a>
+          <a href="{{ url_for('rooms.about') }}" class="btn btn-outline-gold btn-lg px-4">Discover Our Story</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Search & Booking Bar -->
+    <div class="ba-hero-search p-4 mt-4">
+      <form action="{{ url_for('rooms.catalog') }}" method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label for="heroCheckIn" class="form-label">Check-In Date</label>
+          <input type="date" id="heroCheckIn" name="check_in" value="{{ default_check_in }}" data-checkin class="form-control form-control-lg" required>
+        </div>
+        <div class="col-md-3">
+          <label for="heroCheckOut" class="form-label">Check-Out Date</label>
+          <input type="date" id="heroCheckOut" name="check_out" value="{{ default_check_out }}" data-checkout class="form-control form-control-lg" required>
+        </div>
+        <div class="col-md-2">
+          <label for="heroGuests" class="form-label">Guests</label>
+          <select id="heroGuests" name="guests" class="form-select form-select-lg">
+            {% for n in range(1, 7) %}
+              <option value="{{ n }}" {% if n == 2 %}selected{% endif %}>{{ n }} Guest{% if n > 1 %}s{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label for="heroCategory" class="form-label">Room Category</label>
+          <select id="heroCategory" name="category" class="form-select form-select-lg">
+            <option value="">All Categories</option>
+            {% for cat in categories_meta %}
+              <option value="{{ cat.name }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-navy btn-lg py-2">
+            <i class="bi bi-search me-1"></i> Search Rooms
+          </button>
+        </div>
+        <div class="col-12 mt-2 d-flex justify-content-between align-items-center small text-muted" id="heroLivePreview">
+          <span><i class="bi bi-lightning-charge text-gold me-1"></i>Live Availability Sync Active</span>
+          <span id="heroMatchCount" class="fw-semibold text-navy">Checking matching suites...</span>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Wings & Hotels Showcase -->
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+      <div>
+        <div class="ba-eyebrow">Signature Collection</div>
+        <h2 class="display-6 fw-bold text-navy mb-0">Featured Suites &amp; Wing Residences</h2>
+        <div class="ba-divider mb-0"></div>
+      </div>
+      <a href="{{ url_for('rooms.catalog') }}" class="btn btn-outline-dark btn-sm mt-3 mt-md-0">
+        View Complete Portfolio ({{ total_rooms }}) <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for room in featured_rooms %}
+      <div class="col-md-6 col-lg-4">
+        <div class="ba-card h-100 d-flex flex-column">
+          <div class="ba-card-img-wrap">
+            <img src="{{ room.image_url }}" alt="{{ room.room_name }}">
+            <span class="ba-status-badge {% if room.availability_status == 'Available' %}bg-success text-white{% elif room.availability_status == 'Occupied' %}bg-warning text-dark{% else %}bg-secondary text-white{% endif %}">
+              {{ room.availability_status }}
+            </span>
+            <span class="ba-price-pill">{{ currency }}{{ '%.0f'|format(room.price_per_night) }} / night</span>
+          </div>
+          <div class="p-4 flex-grow-1 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-gold small fw-bold text-uppercase">{{ room.category }}</span>
+              <span class="small text-muted"><i class="bi bi-star-fill text-warning me-1"></i>{{ room.rating }}</span>
+            </div>
+            <h3 class="h4 fw-bold text-navy mb-2">{{ room.room_name }}</h3>
+            <p class="small text-muted mb-3">{{ room.description[:115] }}...</p>
+            <div class="d-flex flex-wrap gap-2 mb-3 small text-muted">
+              <span><i class="bi bi-people text-gold me-1"></i>Up to {{ room.max_guests }}</span>
+              <span>&bull;</span>
+              <span><i class="bi bi-building text-gold me-1"></i>{{ room.wing }}</span>
+              <span>&bull;</span>
+              <span><i class="bi bi-arrows-fullscreen text-gold me-1"></i>{{ room.size_sqft }} sq ft</span>
+            </div>
+            <div class="mt-auto d-flex gap-2">
+              <a href="{{ url_for('rooms.details', room_id=room.room_id) }}" class="btn btn-outline-dark btn-sm flex-grow-1">Inspect Suite</a>
+              <a href="{{ url_for('bookings.create_booking', room_id=room.room_id, check_in=default_check_in, check_out=default_check_out) }}" class="btn btn-gold btn-sm flex-grow-1">Reserve Now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Popular Room Categories -->
+<section class="py-5 bg-beige">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <div class="ba-eyebrow">Seven Curated Tiers</div>
+      <h2 class="display-6 fw-bold text-navy">Popular Room Categories</h2>
+      <div class="ba-divider ba-divider-center"></div>
+      <p class="text-muted mx-auto" style="max-width: 620px;">From serene courtyard retreats to panoramic two-level presidential sky villas, select a tier tailored to your journey.</p>
+    </div>
+
+    <div class="row g-4">
+      {% for cat in categories_meta %}
+      <div class="col-md-6 col-lg-3">
+        <a href="{{ url_for('rooms.catalog', category=cat.name) }}" class="text-decoration-none">
+          <div class="ba-card h-100">
+            <div class="ba-card-img-wrap" style="height: 180px;">
+              <img src="{{ cat.image_url }}" alt="{{ cat.name }}">
+              <span class="ba-price-pill">From {{ currency }}{{ '%.0f'|format(cat.starting_price) }}</span>
+            </div>
+            <div class="p-3">
+              <div class="small text-gold fw-bold text-uppercase">{{ cat.tagline }}</div>
+              <h3 class="h5 fw-bold text-navy mb-1">{{ cat.name }}</h3>
+              <p class="small text-muted mb-2">{{ cat.description[:85] }}...</p>
+              <span class="small fw-semibold text-navy">Explore Tier <i class="bi bi-arrow-right ms-1"></i></span>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Special Offers & Privileges -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="ba-offer-banner p-4 p-lg-5 shadow-lg">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="badge bg-warning text-dark text-uppercase px-3 py-2 mb-3">Limited Seasonal Privilege</span>
+          <h2 class="display-6 fw-bold text-white mb-2">Winter Sanctuary Escape &mdash; 15% Privilege</h2>
+          <p class="text-white-50 mb-0">{{ homepage.get('special_offer_banner', 'Save 15% on stays of 3 nights or more with promotional code BLISS15, plus complimentary late checkout and wellness lounge access.') }}</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <div class="bg-white bg-opacity-10 border border-warning border-opacity-50 rounded-3 p-3 d-inline-block text-center me-lg-2 mb-3 mb-lg-0">
+            <div class="small text-white-50 text-uppercase">Privilege Code</div>
+            <div class="fs-4 fw-bold text-gold font-monospace">BLISS15</div>
+          </div>
+          <div class="mt-3">
+            <a href="{{ url_for('rooms.catalog', availability='Available') }}" class="btn btn-gold btn-lg px-4">Claim Offer &amp; Book</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Our Hotel -->
+<section class="py-5 bg-beige">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="rounded-4 overflow-hidden shadow-lg border border-warning border-opacity-50">
+          <img src="{{ url_for('static', filename='images/about-hotel.svg') }}" alt="Blissful Abodes Architectural Facade" class="w-100">
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="ba-eyebrow">Architectural Heritage</div>
+        <h2 class="display-6 fw-bold text-navy">{{ homepage.get('about_headline', 'Five-Star Sanctuary Crafted for Modern Connoisseurs') }}</h2>
+        <div class="ba-divider"></div>
+        <p class="text-muted mb-4">{{ homepage.get('about_text', '') }}</p>
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <div class="ba-kpi-card">
+              <div class="ba-kpi-value">{{ total_rooms }}+</div>
+              <div class="ba-kpi-label">Curated Suites</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="ba-kpi-card">
+              <div class="ba-kpi-value">24/7</div>
+              <div class="ba-kpi-label">Private Butler &amp; Concierge</div>
+            </div>
+          </div>
+        </div>
+        <a href="{{ url_for('rooms.about') }}" class="btn btn-navy px-4">Explore Our Heritage</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Customer Testimonials -->
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <div class="ba-eyebrow">Guest Voices</div>
+      <h2 class="display-6 fw-bold text-navy">Acclaimed by Discerning Travelers</h2>
+      <div class="ba-divider ba-divider-center"></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="ba-card p-4 h-100">
+          <div class="text-warning mb-3"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <p class="fst-italic text-muted mb-4">"The Canopy Luxury Suite felt like an oasis above the harbor. Instant booking confirmation and PDF receipt made corporate travel effortless."</p>
+          <div class="fw-bold text-navy">Eleanor Vance</div>
+          <div class="small text-gold">Gold Sovereign Member &bull; New York</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ba-card p-4 h-100">
+          <div class="text-warning mb-3"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <p class="fst-italic text-muted mb-4">"From the Rolls-Royce transfer to the Sovereign Crown Presidential Penthouse, every detail was orchestrated with warmth and precision."</p>
+          <div class="fw-bold text-navy">Alexander Kensington</div>
+          <div class="small text-gold">Platinum Reserve &bull; London</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ba-card p-4 h-100">
+          <div class="text-warning mb-3"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <p class="fst-italic text-muted mb-4">"Our family loved the Garden Pavilion Room. Being able to verify real-time availability and floorplans online gave us complete confidence."</p>
+          <div class="fw-bold text-navy">Isabella Rossi</div>
+          <div class="small text-gold">Family Stay Guest &bull; Rome</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact Banner -->
+<section class="py-5 bg-navy text-white">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <div class="ba-eyebrow text-gold">24/7 Hospitality Desk</div>
+        <h2 class="display-6 fw-bold mb-2">Need Bespoke Arrangements or Group Reservations?</h2>
+        <p class="text-white-50 mb-0">{{ hotel_address }} &bull; {{ hotel_phone }} &bull; {{ hotel_email }}</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="{{ url_for('rooms.contact') }}" class="btn btn-gold btn-lg px-4">Contact Concierge</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const inEl = document.getElementById("heroCheckIn");
+  const outEl = document.getElementById("heroCheckOut");
+  const guestsEl = document.getElementById("heroGuests");
+  const catEl = document.getElementById("heroCategory");
+  const matchEl = document.getElementById("heroMatchCount");
+
+  async function updateHeroMatchCount() {
+    if (!matchEl) return;
+    const params = new URLSearchParams({
+      check_in: inEl.value,
+      check_out: outEl.value,
+      guests: guestsEl.value,
+      category: catEl.value,
+      limit: 1,
+    });
+    const res = await apiFetch(`/api/rooms?${params}`);
+    if (res.ok) {
+      matchEl.textContent = `${res.total} suite(s) available for selected dates`;
+    }
+  }
+
+  [inEl, outEl, guestsEl, catEl].forEach((el) => el && el.addEventListener("change", updateHeroMatchCount));
+  updateHeroMatchCount();
+});
+</script>
+{% endblock %}

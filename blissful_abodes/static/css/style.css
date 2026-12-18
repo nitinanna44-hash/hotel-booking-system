@@ -1,0 +1,408 @@
+/* ==========================================================================
+   BLISSFUL ABODES — 5-Star Luxury Hospitality Design System
+   Palette: Deep Navy (#0B1D3A), Brushed Gold (#C9A227), Warm Beige (#F8F4EC), White
+   ========================================================================== */
+
+:root {
+  --ba-navy: #0b1d3a;
+  --ba-navy-deep: #061124;
+  --ba-navy-soft: #142c52;
+  --ba-gold: #c9a227;
+  --ba-gold-light: #e5c86b;
+  --ba-gold-dark: #a68216;
+  --ba-beige: #f8f4ec;
+  --ba-beige-dark: #ede4d3;
+  --ba-border: #dfd4be;
+  --ba-slate: #4a5568;
+  --ba-charcoal: #1a202c;
+  --ba-white: #ffffff;
+  --ba-shadow-sm: 0 6px 20px rgba(11, 29, 58, 0.06);
+  --ba-shadow-md: 0 14px 36px rgba(11, 29, 58, 0.12);
+  --ba-shadow-lg: 0 24px 60px rgba(6, 17, 36, 0.22);
+  --ba-radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ba-charcoal);
+  background-color: var(--ba-beige);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-serif {
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  letter-spacing: 0.01em;
+}
+
+.text-navy { color: var(--ba-navy) !important; }
+.text-gold { color: var(--ba-gold) !important; }
+.bg-navy { background-color: var(--ba-navy) !important; }
+.bg-navy-deep { background-color: var(--ba-navy-deep) !important; }
+.bg-beige { background-color: var(--ba-beige) !important; }
+.bg-beige-dark { background-color: var(--ba-beige-dark) !important; }
+
+/* Gold Eyebrow & Dividers */
+.ba-eyebrow {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ba-gold-dark);
+}
+
+.ba-divider {
+  width: 68px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ba-gold), var(--ba-gold-light));
+  margin: 0.9rem 0 1.4rem;
+}
+
+.ba-divider-center {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Navbar */
+.ba-navbar {
+  background: rgba(6, 17, 36, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.28);
+  padding: 0.75rem 0;
+  transition: all 0.3s ease;
+}
+
+.ba-navbar.scrolled {
+  background: rgba(6, 17, 36, 0.98);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.ba-brand-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.14em;
+  color: var(--ba-gold-light);
+  line-height: 1.05;
+}
+
+.ba-brand-sub {
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.ba-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.86) !important;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  padding: 0.5rem 0.9rem !important;
+  transition: color 0.2s ease;
+}
+
+.ba-navbar .nav-link:hover,
+.ba-navbar .nav-link.active {
+  color: var(--ba-gold-light) !important;
+}
+
+/* Buttons */
+.btn-gold {
+  background: linear-gradient(135deg, var(--ba-gold) 0%, #d8b23b 100%);
+  border: 1px solid var(--ba-gold);
+  color: var(--ba-navy-deep);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: all 0.25s ease;
+}
+
+.btn-gold:hover {
+  background: linear-gradient(135deg, #d8b23b 0%, var(--ba-gold-light) 100%);
+  color: var(--ba-navy-deep);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(201, 162, 39, 0.35);
+}
+
+.btn-navy {
+  background-color: var(--ba-navy);
+  border: 1px solid var(--ba-navy);
+  color: #ffffff;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.btn-navy:hover {
+  background-color: var(--ba-navy-soft);
+  border-color: var(--ba-navy-soft);
+  color: var(--ba-gold-light);
+  transform: translateY(-2px);
+}
+
+.btn-outline-gold {
+  border: 1.5px solid var(--ba-gold);
+  color: var(--ba-gold);
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.btn-outline-gold:hover {
+  background-color: var(--ba-gold);
+  color: var(--ba-navy-deep);
+}
+
+/* Hero Section */
+.ba-hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  background-color: var(--ba-navy-deep);
+  background-image: linear-gradient(180deg, rgba(6, 17, 36, 0.55) 0%, rgba(11, 29, 58, 0.72) 65%, rgba(6, 17, 36, 0.92) 100%), url("/static/images/hero-hotel.svg");
+  background-size: cover;
+  background-position: center;
+  padding: 6.5rem 0 4.5rem;
+  color: #ffffff;
+}
+
+.ba-hero-title {
+  font-size: clamp(2.6rem, 5.2vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  color: #ffffff;
+}
+
+.ba-hero-search {
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 16px;
+  box-shadow: var(--ba-shadow-lg);
+  color: var(--ba-navy);
+}
+
+.ba-hero-search .form-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ba-navy-soft);
+}
+
+/* Luxury Cards */
+.ba-card {
+  background: var(--ba-white);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius);
+  box-shadow: var(--ba-shadow-sm);
+  overflow: hidden;
+  transition: transform 0.32s ease, box-shadow 0.32s ease, border-color 0.32s ease;
+}
+
+.ba-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--ba-shadow-md);
+  border-color: var(--ba-gold);
+}
+
+.ba-card-img-wrap {
+  position: relative;
+  overflow: hidden;
+  height: 230px;
+  background: var(--ba-navy);
+}
+
+.ba-card-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s ease;
+}
+
+.ba-card:hover .ba-card-img-wrap img {
+  transform: scale(1.06);
+}
+
+.ba-price-pill {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(11, 29, 58, 0.9);
+  color: var(--ba-gold-light);
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.ba-status-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+}
+
+/* KPI Stat Cards */
+.ba-kpi-card {
+  background: var(--ba-white);
+  border: 1px solid var(--ba-border);
+  border-left: 4px solid var(--ba-gold);
+  border-radius: var(--ba-radius);
+  padding: 1.25rem 1.4rem;
+  box-shadow: var(--ba-shadow-sm);
+  height: 100%;
+}
+
+.ba-kpi-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ba-slate);
+}
+
+.ba-kpi-value {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2.15rem;
+  font-weight: 700;
+  color: var(--ba-navy);
+  line-height: 1.1;
+}
+
+/* Page Sub-header */
+.ba-page-banner {
+  background: linear-gradient(135deg, var(--ba-navy-deep) 0%, var(--ba-navy-soft) 100%);
+  color: #ffffff;
+  border-bottom: 3px solid var(--ba-gold);
+  padding: 6.2rem 0 2.7rem;
+}
+
+/* Offer Ribbon */
+.ba-offer-banner {
+  background: linear-gradient(120deg, var(--ba-navy-deep) 0%, #173461 60%, var(--ba-navy) 100%);
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 16px;
+  color: #ffffff;
+}
+
+/* Facility Chip */
+.ba-facility-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--ba-beige);
+  border: 1px solid var(--ba-border);
+  color: var(--ba-navy);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Tables */
+.ba-table thead th {
+  background-color: var(--ba-navy);
+  color: var(--ba-gold-light);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: none;
+  padding: 0.9rem 1rem;
+}
+
+.ba-table tbody td {
+  vertical-align: middle;
+  padding: 0.85rem 1rem;
+  border-color: var(--ba-beige-dark);
+}
+
+/* Dashboard Navigation Pills */
+.ba-nav-pills .nav-link {
+  color: var(--ba-navy);
+  background: var(--ba-white);
+  border: 1px solid var(--ba-border);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  padding: 0.5rem 1.1rem;
+  margin-right: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.ba-nav-pills .nav-link.active {
+  background: var(--ba-navy);
+  border-color: var(--ba-navy);
+  color: var(--ba-gold-light);
+}
+
+/* Loading Overlay */
+#ba-loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 17, 36, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: #ffffff;
+}
+
+#ba-loading-overlay.active {
+  display: flex;
+}
+
+/* Footer */
+.ba-footer {
+  background: var(--ba-navy-deep);
+  color: rgba(255, 255, 255, 0.78);
+  border-top: 3px solid var(--ba-gold);
+}
+
+.ba-footer a {
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.ba-footer a:hover {
+  color: var(--ba-gold-light);
+}
+
+/* Reveal Animation */
+.ba-reveal {
+  animation: baFadeUp 0.6s ease both;
+}
+
+@keyframes baFadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media print {
+  .no-print, .ba-navbar, .ba-footer {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .ba-receipt-paper {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

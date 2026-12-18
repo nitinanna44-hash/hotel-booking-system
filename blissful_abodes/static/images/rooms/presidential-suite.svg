@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="pentSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#061124"/>
+      <stop offset="65%" stop-color="#17315A"/>
+      <stop offset="100%" stop-color="#C98A4B"/>
+    </linearGradient>
+    <radialGradient id="chand" cx="50%" cy="20%" r="35%">
+      <stop offset="0%" stop-color="#FFE699" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#FFE699" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="#12213B"/>
+  <!-- Double-Height Panoramic Windows -->
+  <rect x="75" y="35" width="650" height="390" fill="url(#pentSky)" stroke="#C9A227" stroke-width="4"/>
+  <line x1="290" y1="35" x2="290" y2="425" stroke="#C9A227" stroke-width="2.5"/>
+  <line x1="510" y1="35" x2="510" y2="425" stroke="#C9A227" stroke-width="2.5"/>
+  <!-- Chandelier -->
+  <circle cx="400" cy="115" r="145" fill="url(#chand)"/>
+  <line x1="400" y1="0" x2="400" y2="75" stroke="#C9A227" stroke-width="3"/>
+  <ellipse cx="400" cy="95" rx="75" ry="20" fill="none" stroke="#F6D87E" stroke-width="3"/>
+  <ellipse cx="400" cy="115" rx="45" ry="14" fill="none" stroke="#FFF2C6" stroke-width="2"/>
+  <!-- Marble Floor -->
+  <polygon points="0,425 800,425 800,600 0,600" fill="#E8DFCF"/>
+  <!-- Luxury Penthouse Sofa & Marble Table -->
+  <rect x="170" y="395" width="460" height="90" rx="14" fill="#0B1D3A" stroke="#C9A227" stroke-width="2.5"/>
+  <rect x="190" y="425" width="420" height="65" rx="8" fill="#17325C"/>
+  <rect x="290" y="505" width="220" height="52" rx="6" fill="#F8F4EC" stroke="#C9A227" stroke-width="2"/>
+</svg>

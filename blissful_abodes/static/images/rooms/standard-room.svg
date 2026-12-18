@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wallS" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6EFE2"/>
+      <stop offset="100%" stop-color="#E5D7BF"/>
+    </linearGradient>
+    <radialGradient id="lampS" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE08C" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#F6EFE2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#wallS)"/>
+  <!-- Oak Floor -->
+  <polygon points="0,430 800,430 800,600 0,600" fill="#B58D63"/>
+  <line x1="0" y1="430" x2="800" y2="430" stroke="#8C6740" stroke-width="3"/>
+  <!-- Paneling -->
+  <rect x="70" y="75" width="660" height="270" fill="none" stroke="#CBB99B" stroke-width="2"/>
+  <rect x="260" y="95" width="280" height="150" fill="#0B1D3A" stroke="#C9A227" stroke-width="2"/>
+  <rect x="280" y="112" width="240" height="116" fill="#17325C"/>
+  <!-- Warm Lamps -->
+  <circle cx="170" cy="270" r="80" fill="url(#lampS)"/>
+  <circle cx="630" cy="270" r="80" fill="url(#lampS)"/>
+  <rect x="155" y="250" width="30" height="34" rx="3" fill="#FFF2CD" stroke="#C9A227" stroke-width="2"/>
+  <rect x="615" y="250" width="30" height="34" rx="3" fill="#FFF2CD" stroke="#C9A227" stroke-width="2"/>
+  <!-- Nightstands -->
+  <rect x="130" y="340" width="80" height="90" rx="4" fill="#6F4E37"/>
+  <rect x="590" y="340" width="80" height="90" rx="4" fill="#6F4E37"/>
+  <!-- Queen Bed -->
+  <rect x="230" y="250" width="340" height="110" rx="8" fill="#0B1D3A" stroke="#C9A227" stroke-width="2"/>
+  <rect x="235" y="325" width="330" height="135" rx="10" fill="#FFFFFF" stroke="#D5C8B3" stroke-width="2"/>
+  <rect x="255" y="305" width="135" height="44" rx="8" fill="#F8F4EC" stroke="#D8CFC0"/>
+  <rect x="410" y="305" width="135" height="44" rx="8" fill="#F8F4EC" stroke="#D8CFC0"/>
+  <rect x="235" y="400" width="330" height="58" rx="4" fill="#0B1D3A"/>
+  <rect x="235" y="400" width="330" height="6" fill="#C9A227"/>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B1D3A"/>
+      <stop offset="100%" stop-color="#274E82"/>
+    </linearGradient>
+    <linearGradient id="wallD" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EFE5D5"/>
+      <stop offset="100%" stop-color="#DECDB3"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#wallD)"/>
+  <!-- Balcony Window View -->
+  <rect x="430" y="55" width="320" height="365" fill="url(#skyD)" stroke="#C9A227" stroke-width="4"/>
+  <g fill="#F6C867" fill-opacity="0.7">
+    <rect x="470" y="250" width="36" height="160"/><rect x="520" y="200" width="44" height="210"/>
+    <rect x="580" y="235" width="38" height="175"/><rect x="640" y="180" width="50" height="230"/>
+  </g>
+  <rect x="430" y="340" width="320" height="8" fill="#C9A227"/>
+  <!-- Marble Floor -->
+  <polygon points="0,420 800,420 800,600 0,600" fill="#D5C7B2"/>
+  <!-- King Bed Left -->
+  <rect x="60" y="230" width="320" height="120" rx="8" fill="#132B52" stroke="#C9A227" stroke-width="2.5"/>
+  <rect x="65" y="315" width="310" height="150" rx="10" fill="#FFFFFF" stroke="#D5C8B3" stroke-width="2"/>
+  <rect x="85" y="292" width="125" height="44" rx="8" fill="#F8F4EC" stroke="#C9A227"/>
+  <rect x="230" y="292" width="125" height="44" rx="8" fill="#F8F4EC" stroke="#C9A227"/>
+  <rect x="65" y="395" width="310" height="62" fill="#0B1D3A"/>
+  <rect x="65" y="395" width="310" height="7" fill="#C9A227"/>
+  <!-- Brass Lounge Chair -->
+  <rect x="520" y="435" width="120" height="75" rx="14" fill="#0B1D3A" stroke="#C9A227" stroke-width="2"/>
+</svg>

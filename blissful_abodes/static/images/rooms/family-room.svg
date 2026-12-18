@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <rect width="800" height="600" fill="#F5EDE0"/>
+  <!-- Sunlit Terrace Doors -->
+  <rect x="250" y="45" width="300" height="320" fill="#89B4D8" stroke="#C9A227" stroke-width="3"/>
+  <rect x="250" y="255" width="300" height="110" fill="#4FA389" fill-opacity="0.45"/>
+  <line x1="400" y1="45" x2="400" y2="365" stroke="#FFF8EC" stroke-width="5"/>
+  <!-- Oak Floor -->
+  <polygon points="0,415 800,415 800,600 0,600" fill="#C49E72"/>
+  <!-- Two Queen Beds -->
+  <rect x="55" y="250" width="295" height="110" rx="8" fill="#0B1D3A" stroke="#C9A227" stroke-width="2"/>
+  <rect x="60" y="325" width="285" height="145" rx="10" fill="#FFFFFF" stroke="#D5C8B3" stroke-width="2"/>
+  <rect x="60" y="410" width="285" height="52" fill="#173461"/>
+  <rect x="60" y="410" width="285" height="5" fill="#C9A227"/>
+
+  <rect x="450" y="250" width="295" height="110" rx="8" fill="#0B1D3A" stroke="#C9A227" stroke-width="2"/>
+  <rect x="455" y="325" width="285" height="145" rx="10" fill="#FFFFFF" stroke="#D5C8B3" stroke-width="2"/>
+  <rect x="455" y="410" width="285" height="52" fill="#173461"/>
+  <rect x="455" y="410" width="285" height="5" fill="#C9A227"/>
+</svg>

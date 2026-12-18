@@ -1,0 +1,666 @@
+{% extends "base.html" %}
+{% block title %}Executive Admin Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="ba-page-banner">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <div class="ba-eyebrow text-gold">Cloud Command &amp; Executive Analytics</div>
+        <h1 class="display-5 fw-bold mb-1">Administrator Dashboard</h1>
+        <p class="text-white-50 mb-0">Signed in as {{ user.full_name }} &bull; DynamoDB &amp; AWS SNS Telemetry</p>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" id="btnRefreshTelemetry" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-clockwise me-1"></i>Refresh Live Telemetry</button>
+        <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-gold btn-sm">Open Staff Desk</a>
+        <a href="{{ url_for('rooms.catalog') }}" class="btn btn-gold btn-sm">View Public Catalog</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Top Executive KPIs -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="ba-kpi-card">
+          <div class="ba-kpi-label">Registered Users</div>
+          <div class="ba-kpi-value" id="kpiTotalUsers">{{ stats.total_users }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="ba-kpi-card">
+          <div class="ba-kpi-label">Total Rooms</div>
+          <div class="ba-kpi-value" id="kpiTotalRooms">{{ stats.total_rooms }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="ba-kpi-card">
+          <div class="ba-kpi-label">Available Rooms</div>
+          <div class="ba-kpi-value text-success" id="kpiAvailableRooms">{{ stats.available_rooms }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="ba-kpi-card">
+          <div class="ba-kpi-label">Occupied Rooms</div>
+          <div class="ba-kpi-value text-warning" id="kpiOccupiedRooms">{{ stats.occupied_rooms }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="ba-kpi-card">
+          <div class="ba-kpi-label">Total Bookings</div>
+          <div class="ba-kpi-value" id="kpiTotalBookings">{{ stats.total_bookings }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="ba-kpi-card">
+          <div class="ba-kpi-label">Revenue Overview</div>
+          <div class="ba-kpi-value text-gold" id="kpiTotalRevenue" style="font-size: 1.65rem;">{{ currency }}{{ '%.0f'|format(stats.total_revenue) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-pills ba-nav-pills mb-4" id="adminTabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#analytics-panel" type="button"><i class="bi bi-graph-up me-1"></i>Analytics</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#rooms-panel" type="button"><i class="bi bi-door-closed me-1"></i>Rooms &amp; Images ({{ stats.total_rooms }})</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#reservations-panel" type="button"><i class="bi bi-calendar2-check me-1"></i>Reservations ({{ stats.total_bookings }})</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#users-panel" type="button"><i class="bi bi-people me-1"></i>Users ({{ stats.total_users }})</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#staff-panel" type="button"><i class="bi bi-person-badge me-1"></i>Staff ({{ stats.staff_count }})</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#content-panel" type="button"><i class="bi bi-sliders me-1"></i>Categories &amp; CMS</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#notifications-panel" type="button"><i class="bi bi-bell me-1"></i>AWS SNS Logs</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- 1. Analytics Panel -->
+      <div class="tab-pane fade show active" id="analytics-panel">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="ba-card p-4 h-100">
+              <h2 class="h5 fw-bold text-navy mb-3">Monthly Revenue &amp; Reservation Volume</h2>
+              <canvas id="revenueChart" height="120"></canvas>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="ba-card p-4 h-100">
+              <h2 class="h5 fw-bold text-navy mb-3">Live Room Occupancy Split</h2>
+              <canvas id="occupancyChart" height="210"></canvas>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="ba-card p-4">
+              <h2 class="h5 fw-bold text-navy mb-3">Revenue &amp; Bookings by Room Category</h2>
+              <canvas id="categoryChart" height="95"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Rooms Management Panel -->
+      <div class="tab-pane fade" id="rooms-panel">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="ba-card p-4">
+              <h2 class="h5 fw-bold text-navy mb-3"><i class="bi bi-plus-square text-gold me-2"></i>Add or Edit Room</h2>
+              <form action="{{ url_for('admin.save_room') }}" method="post" enctype="multipart/form-data" data-loading>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Room ID (Existing to Edit, or Blank/New)</label>
+                  <input type="text" id="admRoomId" name="room_id" class="form-control form-control-sm" placeholder="e.g. BA-716">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Room Name</label>
+                  <input type="text" id="admRoomName" name="room_name" class="form-control form-control-sm" required>
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-7">
+                    <label class="form-label small fw-bold">Category</label>
+                    <select id="admCategory" name="category" class="form-select form-select-sm">
+                      {% for c in room_categories %}
+                        <option value="{{ c }}">{{ c }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-5">
+                    <label class="form-label small fw-bold">Nightly Price ({{ currency }})</label>
+                    <input type="number" step="0.01" id="admPrice" name="price_per_night" class="form-control form-control-sm" required>
+                  </div>
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-4">
+                    <label class="form-label small fw-bold">Max Guests</label>
+                    <input type="number" id="admGuests" name="max_guests" value="2" min="1" max="10" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small fw-bold">Sq Ft</label>
+                    <input type="number" id="admSqft" name="size_sqft" value="450" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small fw-bold">Status</label>
+                    <select id="admStatus" name="availability_status" class="form-select form-select-sm">
+                      <option value="Available">Available</option>
+                      <option value="Occupied">Occupied</option>
+                      <option value="Maintenance">Maintenance</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="form-label small fw-bold">Bed Type</label>
+                    <input type="text" id="admBed" name="bed_type" value="King Bed" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-bold">Wing</label>
+                    <input type="text" id="admWing" name="wing" value="Marina Wing" class="form-control form-control-sm">
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Facilities (comma-separated)</label>
+                  <input type="text" id="admFacilities" name="facilities" value="High-Speed Wi-Fi, Marble Bath, Nespresso Bar" class="form-control form-control-sm">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Description</label>
+                  <textarea id="admDesc" name="description" rows="2" class="form-control form-control-sm"></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Upload Room Image (PNG/JPG/WEBP)</label>
+                  <input type="file" name="room_image" accept=".png,.jpg,.jpeg,.webp" class="form-control form-control-sm">
+                </div>
+                <div class="d-grid">
+                  <button type="submit" class="btn btn-gold btn-sm">Save Room</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-8">
+            <div class="ba-card p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold text-navy mb-0">Room Inventory ({{ rooms|length }} Suites)</h2>
+                <input type="text" id="admRoomFilterInput" class="form-control form-control-sm" style="width: 220px;" placeholder="Quick filter rooms...">
+              </div>
+              <div class="table-responsive" style="max-height: 540px;">
+                <table class="table ba-table mb-0" id="admRoomsTable">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Suite</th>
+                      <th>Category</th>
+                      <th>Rate</th>
+                      <th>Status</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for r in rooms %}
+                    <tr>
+                      <td class="font-monospace fw-bold">{{ r.room_id }}</td>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <img src="{{ r.image_url }}" alt="" width="44" height="32" class="rounded object-fit-cover">
+                          <div>
+                            <div class="fw-semibold small">{{ r.room_name }}</div>
+                            <small class="text-muted">Max {{ r.max_guests }} &bull; {{ r.wing }}</small>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="small">{{ r.category }}</td>
+                      <td class="fw-bold">{{ currency }}{{ '%.0f'|format(r.price_per_night) }}</td>
+                      <td>
+                        <span class="badge {% if r.availability_status == 'Available' %}bg-success{% elif r.availability_status == 'Occupied' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ r.availability_status }}</span>
+                      </td>
+                      <td class="text-end">
+                        <div class="d-flex justify-content-end gap-1">
+                          <button type="button" class="btn btn-outline-dark btn-sm adm-edit-room"
+                            data-id="{{ r.room_id }}" data-name="{{ r.room_name }}" data-cat="{{ r.category }}"
+                            data-price="{{ r.price_per_night }}" data-guests="{{ r.max_guests }}" data-sqft="{{ r.size_sqft }}"
+                            data-status="{{ r.availability_status }}" data-bed="{{ r.bed_type }}" data-wing="{{ r.wing }}"
+                            data-fac="{{ r.facilities|join(', ') }}" data-desc="{{ r.description }}">
+                            <i class="bi bi-pencil"></i>
+                          </button>
+                          <form action="{{ url_for('admin.delete_room', room_id=r.room_id) }}" method="post" onsubmit="return confirm('Delete room {{ r.room_id }}?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Reservations Panel -->
+      <div class="tab-pane fade" id="reservations-panel">
+        <div class="ba-card p-4">
+          <h2 class="h5 fw-bold text-navy mb-3">All Platform Reservations</h2>
+          <div class="table-responsive">
+            <table class="table ba-table mb-0">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Guest</th>
+                  <th>Room</th>
+                  <th>Dates</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th class="text-end">Manage</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in bookings %}
+                <tr>
+                  <td class="font-monospace fw-bold">{{ b.booking_id }}</td>
+                  <td>{{ b.guest_name }}<br><small class="text-muted">{{ b.guest_email }}</small></td>
+                  <td>{{ b.room_id }}<br><small class="text-muted">{{ b.room_category }}</small></td>
+                  <td class="small">{{ b.check_in }} &rarr; {{ b.check_out }}</td>
+                  <td class="fw-bold">{{ currency }}{{ '%.2f'|format(b.total_amount) }}</td>
+                  <td><span class="badge {% if b.status == 'Confirmed' %}bg-primary{% elif b.status == 'Checked-In' %}bg-success{% elif b.status == 'Checked-Out' %}bg-secondary{% else %}bg-danger{% endif %}">{{ b.status }}</span></td>
+                  <td class="text-end">
+                    <div class="d-flex justify-content-end gap-1">
+                      <a href="{{ url_for('bookings.receipt_pdf', booking_id=b.booking_id) }}" class="btn btn-outline-dark btn-sm"><i class="bi bi-file-earmark-pdf"></i></a>
+                      {% if b.status == 'Confirmed' %}
+                      <form action="{{ url_for('bookings.cancel_booking', booking_id=b.booking_id) }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                      </form>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Users Panel -->
+      <div class="tab-pane fade" id="users-panel">
+        <div class="ba-card p-4">
+          <h2 class="h5 fw-bold text-navy mb-3">Registered Users &amp; Role-Based Access Control</h2>
+          <div class="table-responsive">
+            <table class="table ba-table mb-0">
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Name &amp; Email</th>
+                  <th>Current Role</th>
+                  <th>Account State</th>
+                  <th class="text-end">Update Role / State</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for u in users %}
+                <tr>
+                  <td class="font-monospace small">{{ u.user_id }}</td>
+                  <td><strong>{{ u.full_name }}</strong><br><small class="text-muted">{{ u.email }}</small></td>
+                  <td><span class="badge bg-dark">{{ u.role }}</span></td>
+                  <td>
+                    {% if u.get('is_active', True) %}
+                      <span class="badge bg-success">Active</span>
+                    {% else %}
+                      <span class="badge bg-danger">Suspended</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <form action="{{ url_for('admin.update_user_account', user_id=u.user_id) }}" method="post" class="d-inline-flex gap-1 align-items-center">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <select name="role" class="form-select form-select-sm" style="width: 140px;">
+                        <option value="Guest" {% if u.role == 'Guest' %}selected{% endif %}>Guest</option>
+                        <option value="Staff" {% if u.role == 'Staff' %}selected{% endif %}>Staff</option>
+                        <option value="Administrator" {% if u.role == 'Administrator' %}selected{% endif %}>Administrator</option>
+                      </select>
+                      <button type="submit" class="btn btn-navy btn-sm">Update</button>
+                      <button type="submit" name="toggle_active" value="1" class="btn btn-outline-warning text-dark btn-sm">
+                        {% if u.get('is_active', True) %}Suspend{% else %}Activate{% endif %}
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Staff Directory Panel -->
+      <div class="tab-pane fade" id="staff-panel">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="ba-card p-4">
+              <h2 class="h5 fw-bold text-navy mb-3">Add Staff Member</h2>
+              <form action="{{ url_for('admin.save_staff') }}" method="post" data-loading>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Staff ID (Optional for New)</label>
+                  <input type="text" name="staff_id" class="form-control form-control-sm" placeholder="e.g. STF-107">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Full Name</label>
+                  <input type="text" name="full_name" class="form-control form-control-sm" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Work Email</label>
+                  <input type="email" name="email" class="form-control form-control-sm" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Department</label>
+                  <select name="department" class="form-select form-select-sm">
+                    <option value="Front Desk">Front Desk</option>
+                    <option value="Guest Relations">Guest Relations</option>
+                    <option value="Housekeeping">Housekeeping</option>
+                    <option value="Spa & Wellness">Spa &amp; Wellness</option>
+                    <option value="Management">Management</option>
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Position</label>
+                  <input type="text" name="position" class="form-control form-control-sm" value="Concierge Associate">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Shift</label>
+                  <input type="text" name="shift" class="form-control form-control-sm" value="Morning (07:00 - 15:00)">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Provision Login Password (Optional)</label>
+                  <input type="password" name="temp_password" class="form-control form-control-sm" minlength="8" placeholder="Min 8 chars to create Staff login">
+                </div>
+                <div class="d-grid">
+                  <button type="submit" class="btn btn-gold btn-sm">Save Staff Member</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="ba-card p-4">
+              <h2 class="h5 fw-bold text-navy mb-3">Hospitality Staff Roster</h2>
+              <div class="table-responsive">
+                <table class="table ba-table mb-0">
+                  <thead>
+                    <tr>
+                      <th>Staff ID</th>
+                      <th>Name &amp; Email</th>
+                      <th>Department</th>
+                      <th>Shift</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for s in staff_members %}
+                    <tr>
+                      <td class="font-monospace fw-bold">{{ s.staff_id }}</td>
+                      <td><strong>{{ s.full_name }}</strong><br><small class="text-muted">{{ s.email }}</small></td>
+                      <td>{{ s.department }}<br><small class="text-gold">{{ s.position }}</small></td>
+                      <td class="small">{{ s.shift }}</td>
+                      <td class="text-end">
+                        <form action="{{ url_for('admin.delete_staff', staff_id=s.staff_id) }}" method="post" onsubmit="return confirm('Remove staff record {{ s.staff_id }}?');">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                        </form>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Categories & Website Content CMS Panel -->
+      <div class="tab-pane fade" id="content-panel">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="ba-card p-4">
+              <h2 class="h5 fw-bold text-navy mb-3">Website Content Manager (CMS)</h2>
+              <form action="{{ url_for('admin.save_content') }}" method="post" data-loading>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Hero Welcome Headline</label>
+                  <input type="text" name="hero_title" value="{{ homepage.get('hero_title', '') }}" class="form-control form-control-sm">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Tagline</label>
+                  <input type="text" name="hero_subtitle" value="{{ homepage.get('hero_subtitle', '') }}" class="form-control form-control-sm">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Hero Description</label>
+                  <textarea name="hero_description" rows="2" class="form-control form-control-sm">{{ homepage.get('hero_description', '') }}</textarea>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Special Offer Banner</label>
+                  <textarea name="special_offer_banner" rows="2" class="form-control form-control-sm">{{ homepage.get('special_offer_banner', '') }}</textarea>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">About Headline</label>
+                  <input type="text" name="about_headline" value="{{ homepage.get('about_headline', '') }}" class="form-control form-control-sm">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">About Narrative</label>
+                  <textarea name="about_text" rows="3" class="form-control form-control-sm">{{ homepage.get('about_text', '') }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-navy btn-sm">Publish Website Content</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="ba-card p-4">
+              <h2 class="h5 fw-bold text-navy mb-3">Room Categories Manager</h2>
+              <form action="{{ url_for('admin.save_category') }}" method="post" class="mb-4 pb-3 border-bottom">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="row g-2">
+                  <div class="col-md-7">
+                    <label class="form-label small fw-bold">Category Name</label>
+                    <select name="category_name" class="form-select form-select-sm">
+                      {% for c in room_categories %}
+                        <option value="{{ c }}">{{ c }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label small fw-bold">Starting Rate ({{ currency }})</label>
+                    <input type="number" step="0.01" name="starting_price" class="form-control form-control-sm" placeholder="250">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-bold">Category Tagline</label>
+                    <input type="text" name="tagline" class="form-control form-control-sm" placeholder="e.g. Executive Club Access">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-bold">Category Description</label>
+                    <input type="text" name="description" class="form-control form-control-sm">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-gold btn-sm mt-3">Update Category</button>
+              </form>
+
+              <div class="d-grid gap-2 small">
+                {% for cm in categories_meta %}
+                <div class="d-flex justify-content-between p-2 rounded bg-beige border">
+                  <div><strong>{{ cm.name }}</strong> &mdash; <span class="text-muted">{{ cm.tagline }}</span></div>
+                  <strong class="text-navy">From {{ currency }}{{ '%.0f'|format(cm.starting_price) }}</strong>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. AWS SNS Logs Panel -->
+      <div class="tab-pane fade" id="notifications-panel">
+        <div class="ba-card p-4">
+          <h2 class="h5 fw-bold text-navy mb-3">AWS SNS &amp; Audit Notifications Log</h2>
+          <div class="table-responsive">
+            <table class="table ba-table mb-0">
+              <thead>
+                <tr>
+                  <th>Scope</th>
+                  <th>Subject</th>
+                  <th>Message</th>
+                  <th>Channel / Status</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for n in notifications %}
+                <tr>
+                  <td><span class="badge bg-navy">{{ n.recipient_scope }}</span></td>
+                  <td class="fw-semibold">{{ n.subject }}</td>
+                  <td class="small text-muted">{{ n.message[:110] }}...</td>
+                  <td class="small">{{ n.channel }}<br><span class="text-gold">{{ n.status }}</span></td>
+                  <td class="small text-muted">{{ n.created_at[:19].replace('T', ' ') }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const analytics = {{ analytics | tojson }};
+
+  // Activate tab if URL hash matches
+  if (window.location.hash) {
+    const trigger = document.querySelector(`[data-bs-target="${window.location.hash}"]`);
+    if (trigger) bootstrap.Tab.getOrCreateInstance(trigger).show();
+  }
+
+  // Monthly Revenue & Bookings Chart
+  const revenueChart = new Chart(document.getElementById("revenueChart"), {
+    type: "bar",
+    data: {
+      labels: analytics.month_labels,
+      datasets: [
+        {
+          label: "Revenue ({{ currency }})",
+          data: analytics.month_revenue,
+          backgroundColor: "rgba(11, 29, 58, 0.88)",
+          borderColor: "#C9A227",
+          borderWidth: 1.5,
+          yAxisID: "y",
+        },
+        {
+          label: "Bookings",
+          data: analytics.month_bookings,
+          type: "line",
+          borderColor: "#C9A227",
+          backgroundColor: "#C9A227",
+          tension: 0.35,
+          yAxisID: "y1",
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: "Revenue" } },
+        y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Bookings" } },
+      },
+    },
+  });
+
+  // Occupancy Doughnut
+  const occupancyChart = new Chart(document.getElementById("occupancyChart"), {
+    type: "doughnut",
+    data: {
+      labels: ["Available", "Occupied", "Maintenance"],
+      datasets: [{
+        data: analytics.occupancy_breakdown,
+        backgroundColor: ["#198754", "#C9A227", "#6c757d"],
+      }],
+    },
+    options: { responsive: true, plugins: { legend: { position: "bottom" } } },
+  });
+
+  // Category Revenue Chart
+  const categoryChart = new Chart(document.getElementById("categoryChart"), {
+    type: "bar",
+    data: {
+      labels: analytics.category_labels,
+      datasets: [{
+        label: "Category Revenue ({{ currency }})",
+        data: analytics.category_revenue,
+        backgroundColor: ["#0B1D3A", "#173461", "#C9A227", "#A68216", "#2B4C7E", "#8A6D1B", "#061124"],
+      }],
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } },
+  });
+
+  const refreshBtn = document.getElementById("btnRefreshTelemetry");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", async () => {
+      const res = await apiFetch("/admin/api/analytics");
+      if (!res.ok) return showToast("Unable to refresh telemetry.", "danger");
+      const s = res.stats;
+      const a = res.analytics;
+      document.getElementById("kpiTotalUsers").textContent = s.total_users;
+      document.getElementById("kpiTotalRooms").textContent = s.total_rooms;
+      document.getElementById("kpiAvailableRooms").textContent = s.available_rooms;
+      document.getElementById("kpiOccupiedRooms").textContent = s.occupied_rooms;
+      document.getElementById("kpiTotalBookings").textContent = s.total_bookings;
+      document.getElementById("kpiTotalRevenue").textContent = "{{ currency }}" + Math.round(s.total_revenue);
+
+      revenueChart.data.labels = a.month_labels;
+      revenueChart.data.datasets[0].data = a.month_revenue;
+      revenueChart.data.datasets[1].data = a.month_bookings;
+      revenueChart.update();
+
+      occupancyChart.data.datasets[0].data = a.occupancy_breakdown;
+      occupancyChart.update();
+
+      categoryChart.data.labels = a.category_labels;
+      categoryChart.data.datasets[0].data = a.category_revenue;
+      categoryChart.update();
+
+      showToast("Live DynamoDB telemetry refreshed.");
+    });
+  }
+
+  // Quick fill room edit form
+  document.querySelectorAll(".adm-edit-room").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById("admRoomId").value = btn.dataset.id;
+      document.getElementById("admRoomName").value = btn.dataset.name;
+      document.getElementById("admCategory").value = btn.dataset.cat;
+      document.getElementById("admPrice").value = btn.dataset.price;
+      document.getElementById("admGuests").value = btn.dataset.guests;
+      document.getElementById("admSqft").value = btn.dataset.sqft;
+      document.getElementById("admStatus").value = btn.dataset.status;
+      document.getElementById("admBed").value = btn.dataset.bed;
+      document.getElementById("admWing").value = btn.dataset.wing;
+      document.getElementById("admFacilities").value = btn.dataset.fac;
+      document.getElementById("admDesc").value = btn.dataset.desc;
+      window.scrollTo({ top: 240, behavior: "smooth" });
+    });
+  });
+
+  // Quick filter room table
+  const filterInput = document.getElementById("admRoomFilterInput");
+  if (filterInput) {
+    filterInput.addEventListener("input", () => {
+      const q = filterInput.value.toLowerCase();
+      document.querySelectorAll("#admRoomsTable tbody tr").forEach((row) => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    });
+  }
+});
+</script>
+{% endblock %}

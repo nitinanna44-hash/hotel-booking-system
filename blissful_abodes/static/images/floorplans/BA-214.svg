@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320">
+  <rect width="520" height="320" fill="#0B1D3A"/>
+  <rect x="16" y="16" width="488" height="288" rx="8" fill="#0F264A" stroke="#C9A227" stroke-width="1.5"/>
+  <text x="36" y="46" fill="#C9A227" font-family="Georgia, serif" font-size="14" font-weight="bold">BA-214 — SUNLIT PROMENADE DELUXE</text>
+  <text x="484" y="46" text-anchor="end" fill="#E2E8F0" font-family="sans-serif" font-size="11">470 SQ FT • FLOOR 2</text>
+  <rect x="36" y="62" width="448" height="196" rx="4" fill="#09172E" stroke="#475569" stroke-width="1.5"/>
+  <line x1="255" y1="62" x2="255" y2="258" stroke="#475569" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <rect x="95" y="102" width="104" height="90" rx="5" fill="#F8F4EC" stroke="#C9A227" stroke-width="2"/><rect x="108" y="110" width="35" height="18" rx="3" fill="#E5DCCB"/><rect x="151" y="110" width="35" height="18" rx="3" fill="#E5DCCB"/>
+  <text x="145" y="218" text-anchor="middle" fill="#F8F4EC" font-family="sans-serif" font-size="10">KING BED</text>
+  <rect x="290" y="115" width="145" height="90" rx="4" fill="#10284D" stroke="#C9A227" stroke-width="1.2"/><text x="362" y="164" text-anchor="middle" fill="#E5C86B" font-family="Georgia, serif" font-size="11">LOUNGE &amp; STUDY</text>
+  <rect x="36" y="264" width="448" height="24" rx="3" fill="#16325C" stroke="#C9A227" stroke-width="1"/>
+  <text x="260" y="280" text-anchor="middle" fill="#F8F4EC" font-family="sans-serif" font-size="10" letter-spacing="1.5">JULIETTE BALCONY • OCEAN & BAY PANORAMA</text>
+</svg>

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Concierge &amp; Contact — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="ba-page-banner">
+  <div class="container">
+    <div class="ba-eyebrow text-gold">24/7 Private Concierge</div>
+    <h1 class="display-5 fw-bold mb-1">Contact Blissful Abodes</h1>
+    <p class="text-white-50 mb-0">Bespoke travel arrangements, private chauffeur transfers, and group reservations.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container py-3">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="ba-card p-4 bg-navy text-white h-100">
+          <h2 class="h3 fw-bold text-gold mb-3">Direct Hospitality Desk</h2>
+          <p class="small text-white-50 mb-4">Our concierge team is available around the clock to curate airport arrivals, private dining, and executive suite holds.</p>
+          <ul class="list-unstyled d-grid gap-3 small">
+            <li><i class="bi bi-geo-alt text-gold me-2"></i><strong>Address:</strong> {{ hotel_address }}</li>
+            <li><i class="bi bi-telephone text-gold me-2"></i><strong>Reservations:</strong> {{ hotel_phone }}</li>
+            <li><i class="bi bi-envelope text-gold me-2"></i><strong>Email:</strong> {{ hotel_email }}</li>
+            <li><i class="bi bi-clock text-gold me-2"></i><strong>Check-In / Out:</strong> 3:00 PM / 12:00 PM</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="ba-card p-4 bg-white">
+          <h2 class="h4 fw-bold text-navy mb-3">Send a Concierge Inquiry</h2>
+          <form action="{{ url_for('rooms.contact') }}" method="post" data-loading>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Your Name</label>
+                <input type="text" name="name" class="form-control" required minlength="2">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Email Address</label>
+                <input type="email" name="email" class="form-control" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">Subject</label>
+                <input type="text" name="subject" class="form-control" placeholder="Suite Request / Event / Transfer" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">Message</label>
+                <textarea name="message" rows="4" class="form-control" required minlength="10"></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-gold mt-3 px-4">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

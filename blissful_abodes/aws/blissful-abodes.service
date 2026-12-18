@@ -1,0 +1,15 @@
+[Unit]
+Description=Blissful Abodes Gunicorn WSGI Server
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/opt/blissful_abodes
+EnvironmentFile=/opt/blissful_abodes/.env
+ExecStart=/opt/blissful_abodes/venv/bin/gunicorn --workers 3 --bind unix:/opt/blissful_abodes/blissful_abodes.sock --timeout 60 app:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

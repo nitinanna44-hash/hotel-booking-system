@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Official Receipt {{ booking.booking_id }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5" style="margin-top: 5.5rem;">
+  <div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 no-print gap-2">
+      <a href="{{ url_for('guest.dashboard') }}" class="btn btn-outline-dark btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</a>
+      <div class="d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-navy btn-sm"><i class="bi bi-printer me-1"></i> Print Receipt</button>
+        <a href="{{ url_for('bookings.receipt_pdf', booking_id=booking.booking_id) }}" class="btn btn-gold btn-sm"><i class="bi bi-download me-1"></i> Download Official PDF</a>
+      </div>
+    </div>
+
+    <div class="ba-card ba-receipt-paper overflow-hidden mx-auto" style="max-width: 880px;">
+      <!-- Brand Header -->
+      <div class="bg-navy text-white p-4 p-lg-5 border-bottom border-warning border-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+          <div>
+            <h1 class="h2 fw-bold text-gold mb-1">{{ app_name }}</h1>
+            <p class="small text-white-50 mb-1">{{ tagline }}</p>
+            <p class="small text-white-50 mb-0">{{ hotel_address }} &bull; {{ hotel_phone }}</p>
+          </div>
+          <div class="text-md-end">
+            <div class="text-gold fw-bold text-uppercase small">Official Tax &amp; Stay Receipt</div>
+            <div class="fs-4 fw-bold font-monospace">{{ booking.booking_id }}</div>
+            <span class="badge bg-success">{{ booking.status }} &bull; {{ booking.payment_status }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 p-lg-5 bg-white">
+        <div class="row g-4 mb-4">
+          <div class="col-md-6">
+            <div class="ba-eyebrow mb-2">Guest Information</div>
+            <div class="fw-bold text-navy">{{ booking.guest_name }}</div>
+            <div class="small text-muted">{{ booking.guest_email }}</div>
+            <div class="small text-muted">{{ booking.guest_phone or 'Phone on file' }}</div>
+            <div class="small text-muted mt-1">Guests: {{ booking.guests }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="ba-eyebrow mb-2">Suite &amp; Stay Details</div>
+            <div class="fw-bold text-navy">{{ booking.room_name }} ({{ booking.room_id }})</div>
+            <div class="small text-muted">Category: {{ booking.room_category }}</div>
+            <div class="small text-muted">Check-In: {{ booking.check_in }} (3:00 PM)</div>
+            <div class="small text-muted">Check-Out: {{ booking.check_out }} (12:00 PM) &bull; {{ booking.nights }} Night(s)</div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table ba-table mb-0">
+            <thead>
+              <tr>
+                <th>Charge Description</th>
+                <th class="text-end">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Room Rate ({{ booking.nights }} night(s) &times; {{ currency }}{{ '%.2f'|format(booking.price_per_night) }})</td>
+                <td class="text-end fw-semibold">{{ currency }}{{ '%.2f'|format(booking.room_subtotal) }}</td>
+              </tr>
+              {% if booking.get('discount_amount', 0) > 0 %}
+              <tr class="text-success">
+                <td>Promotional Privilege ({{ booking.get('promo_code', 'SAVINGS') }})</td>
+                <td class="text-end fw-semibold">-{{ currency }}{{ '%.2f'|format(booking.discount_amount) }}</td>
+              </tr>
+              {% endif %}
+              <tr>
+                <td>Hospitality &amp; Occupancy Taxes (12%)</td>
+                <td class="text-end fw-semibold">{{ currency }}{{ '%.2f'|format(booking.taxes) }}</td>
+              </tr>
+              <tr>
+                <td>Luxury Service Charge (5%)</td>
+                <td class="text-end fw-semibold">{{ currency }}{{ '%.2f'|format(booking.service_charge) }}</td>
+              </tr>
+              <tr>
+                <td>Resort &amp; Wellness Amenity Fee</td>
+                <td class="text-end fw-semibold">{{ currency }}{{ '%.2f'|format(booking.resort_fee) }}</td>
+              </tr>
+              <tr class="table-dark">
+                <td class="fw-bold text-gold fs-5">TOTAL BOOKING AMOUNT PAID ({{ booking.payment_method }})</td>
+                <td class="text-end fw-bold text-gold fs-5">{{ currency }}{{ '%.2f'|format(booking.total_amount) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-4 pt-3 border-top small text-muted d-flex flex-wrap justify-content-between gap-2">
+          <span>Thank you for choosing Blissful Abodes.</span>
+          <span>Concierge: {{ hotel_email }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
